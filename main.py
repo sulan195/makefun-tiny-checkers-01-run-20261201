@@ -75,7 +75,7 @@ def od(ms,b,tm=None,ply=0):
   t=m[0][-1];r=t//4;p=b[m[0][0]]
   if abs(p)==1 and((p==1 and r==7)or(p==-1 and r==0)):v+=500
   q=m[0][0]*32+t
-  if q==K1[ply] or q==K2[ply]:v+=800
+  if ply<64 and(q==K1[ply] or q==K2[ply]):v+=800
   v+=H.get(q,0)
   return -v
  return sorted(ms,key=k)
@@ -105,7 +105,7 @@ def S(b,s,d,a,be,ply):
    fl=1
    if not m[1]:
     q=m[0][0]*32+m[0][-1]
-    if q!=K1[ply]:K2[ply]=K1[ply];K1[ply]=q
+    if ply<64 and q!=K1[ply]:K2[ply]=K1[ply];K1[ply]=q
     H[q]=min(H.get(q,0)+d*d,2000)
    break
  vs=bv
@@ -118,7 +118,7 @@ def Q(b,s,a,be,ply,ms):
  nodes+=1
  if nodes>NB:raise AB
  if not ms:return -MT+ply
- st=ev(b,s)
+ st=ev(b,s) if not ms[0][1] else -INF
  if st>=be:return be
  if st>a:a=st
  for m in ms:
@@ -147,7 +147,7 @@ def best(b,s):
  return bm
 def post(p,o):
  q=urllib.request.Request(U+p,data=json.dumps(o).encode(),headers={"Content-Type":"application/json"})
- with urllib.request.urlopen(q,timeout=15) as r:return json.load(r)
+ with urllib.request.urlopen(q,timeout=9) as r:return json.load(r)
 def main():
  while True:
   g=post("/game",{})
