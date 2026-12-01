@@ -13,11 +13,9 @@ def sq(i):
 def RC(i):
  return i//4,2*(i%4)+(i//4&1)
 P=[]
-K=[]
 for i in range(32):
  r,f=RC(i)
- P.append(r*6+(4 if r==0 else 0)+(3 if 2<=f<=5 else 0))
- K.append(2 if 2<=f<=5 and 2<=r<=5 else 0)
+ P.append(r*6+(8 if r==0 else 0)+(3 if 2<=f<=5 else 0))
 def gen(b,s):
  c=[]
  for i,p in enumerate(b):
@@ -50,15 +48,19 @@ def jr(b,i,p,s,path,caps,out):
      b[t]=0;b[j]=q;b[i]=p
  if not fd and len(path)>1:out.append((path,tuple(caps)))
 def ev(b,s):
- t=0;n=0
+ t=0;n=0;A=[];B=[]
  for i,p in enumerate(b):
   if p:
    n+=1
    if p==1:t+=100+P[i]
-   elif p==2:t+=200+K[i]
+   elif p==2:t+=200;A+=[i]
    elif p==-1:t-=100+P[31-i]
-   else:t-=200+K[31-i]
- if n<=6:t=t*6//5
+   else:t-=200;B+=[i]
+ if t and n<=10:
+  g=1 if t>0 else-1;t+=g*(32-n)*3
+  for i in(A if g>0 else B):
+   for j in(B if g>0 else A):
+    r,f=RC(i);u,v=RC(j);t-=g*max(abs(r-u),abs(f-v))
  return s*t
 def ap(b,m):
  c=b[:];p=c[m[0][0]];c[m[0][0]]=0
@@ -137,7 +139,7 @@ def best(b,s):
  while True:
   nb=bm;bv=-INF;a=-INF
   try:
-   for m in od(ms,b):
+   for m in od(ms,b,bm):
     sc=-S(ap(b,m),-s,d-1,-INF,-a,1)
     if sc>bv:bv=sc;nb=m
     if sc>a:a=sc
