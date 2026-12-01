@@ -1,5 +1,5 @@
-import os,json,urllib.request
-U=os.environ.get("MAKEFUN_ENV_URL","")
+import os,json,urllib.request as R
+U=os.getenv("MAKEFUN_ENV_URL","")
 NB=20000
 MT=30000
 INF=10**9
@@ -28,7 +28,7 @@ def gen(b,s):
    for d in([s]if abs(p)==1 else(1,-1)):
     for e in(-1,1):
      r2,f2=r+d,f+e
-     if 0<=r2<8 and 0<=f2<8 and(r2+f2)%2==0:
+     if 0<=r2<8 and 0<=f2<8:
       t=r2*4+f2//2
       if b[t]==0:o.append(([i,t],()))
  return o
@@ -37,11 +37,11 @@ def jr(b,i,p,s,path,caps,out):
  for d in([s]if abs(p)==1 else(1,-1)):
   for e in(-1,1):
    r2,f2=r+2*d,f+2*e
-   if 0<=r2<8 and 0<=f2<8 and(r2+f2)%2==0:
+   if 0<=r2<8 and 0<=f2<8:
     j=(r+d)*4+(f+e)//2;t=r2*4+f2//2
     if b[j]*s<0 and b[t]==0:
      fd=True;q=b[j];b[j]=0;b[i]=0
-     cr=abs(p)==1 and((s==1 and r2==7)or(s==-1 and r2==0))
+     cr=abs(p)==1 and r2==7*(s>0)
      b[t]=2*s if cr else p
      if cr:out.append((path+[t],tuple(caps+[j])))
      else:jr(b,t,b[t],s,path+[t],caps+[j],out)
@@ -56,17 +56,19 @@ def ev(b,s):
    elif p==2:t+=200;A+=[i]
    elif p==-1:t-=100+P[31-i]
    else:t-=200;B+=[i]
- if t and n<=10:
-  g=1 if t>0 else-1;t+=g*(32-n)*3
+ q=sum(b);g=q or t;g=(g>0)-(g<0)
+ if g and n<=10:
+  w=3 if q else 1;t+=g*(32-n)*w;c=0
   for i in(A if g>0 else B):
    for j in(B if g>0 else A):
-    r,f=RC(i);u,v=RC(j);t-=g*max(abs(r-u),abs(f-v))
+    r,f=RC(i);u,v=RC(j);c+=max(abs(r-u),abs(f-v))
+  t-=g*(c*w//3)
  return s*t
 def ap(b,m):
  c=b[:];p=c[m[0][0]];c[m[0][0]]=0
  for j in m[1]:c[j]=0
  t=m[0][-1];r=t//4
- if abs(p)==1 and((p==1 and r==7)or(p==-1 and r==0)):p=2 if p>0 else-2
+ if abs(p)==1 and r==7*(p>0):p=2 if p>0 else-2
  c[t]=p
  return c
 def od(ms,b,tm=None,ply=0):
@@ -75,7 +77,7 @@ def od(ms,b,tm=None,ply=0):
   if tm is not None and m[0]==tm[0]:v+=10000
   for j in m[1]:v+=abs(b[j])*10
   t=m[0][-1];r=t//4;p=b[m[0][0]]
-  if abs(p)==1 and((p==1 and r==7)or(p==-1 and r==0)):v+=500
+  if abs(p)==1 and r==7*(p>0):v+=500
   q=m[0][0]*32+t
   if ply<64 and(q==K1[ply] or q==K2[ply]):v+=800
   v+=H.get(q,0)
@@ -148,8 +150,8 @@ def best(b,s):
   if nodes>=NB:break
  return bm
 def post(p,o):
- q=urllib.request.Request(U+p,data=json.dumps(o).encode(),headers={"Content-Type":"application/json"})
- with urllib.request.urlopen(q,timeout=9) as r:return json.load(r)
+ q=R.Request(U+p,data=json.dumps(o).encode(),headers={"Content-Type":"application/json"})
+ with R.urlopen(q,timeout=9) as r:return json.load(r)
 def main():
  while True:
   g=post("/game",{})
